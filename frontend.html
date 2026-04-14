@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Companion</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Inter", sans-serif;
+      background: #0f0f13;
+      color: #e5e5e5;
+    }
+
+    .hidden { display: none; }
+
+    /* LOGIN */
+    .auth {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .box {
+      background: #18181c;
+      padding: 30px;
+      border-radius: 12px;
+      width: 320px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      background: #262626;
+      border: none;
+      color: white;
+      border-radius: 6px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #333;
+      border: none;
+      color: white;
+      margin-top: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* APP */
+    .app { display: flex; height: 100vh; }
+
+    .sidebar {
+      width: 240px;
+      background: #18181c;
+      padding: 20px;
+    }
+
+    .menu div {
+      padding: 10px;
+      color: #aaa;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .menu div:hover { background: #2a2a2a; color: white; }
+
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    .topbar {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+
+    /* CARDS */
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: #1a1a24;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    /* SECTIONS */
+    .section { display: none; }
+    .active { display: block; }
+
+    /* CHAT */
+    .chat-box {
+      height: 300px;
+      overflow-y: auto;
+      background: #1a1a24;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .msg {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      max-width: 60%;
+    }
+
+    .user { background: #333; margin-left: auto; }
+    .bot { background: #262626; }
+
+    .input-area {
+      display: flex;
+      margin-top: 10px;
+    }
+
+    .input-area input { flex: 1; }
+
+    /* QUIZ */
+    .quiz-option {
+      padding: 10px;
+      margin: 6px 0;
+      background: #262626;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .correct { background: #14532d; }
+    .wrong { background: #7f1d1d; }
+
+  </style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="auth" class="auth">
+  <div class="box">
+
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="4" stroke="#9ca3af" stroke-width="1.5"/>
+        <path d="M8 12h8M12 8v8" stroke="#9ca3af" stroke-width="1.5"/>
+      </svg>
+      Smart Companion
+    </div>
+
+    <input id="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+
+    <button onclick="signup()">Sign Up</button>
+    <button onclick="login()">Login</button>
+
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app hidden">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="4" stroke="#9ca3af"/>
+        <path d="M8 12h8M12 8v8" stroke="#9ca3af"/>
+      </svg>
+      Smart Companion
+    </div>
+
+    <div class="menu">
+      <div onclick="show('dashboard')">Dashboard</div>
+      <div onclick="show('chat')">AI Tutor</div>
+      <div onclick="show('pdf')">Notes</div>
+      <div onclick="show('quiz')">Quiz</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="section active">
+      <div class="topbar">Dashboard</div>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Today's Tasks</h3>
+          <p>Math + Physics</p>
+        </div>
+        <div class="card">
+          <h3>Study Hours</h3>
+          <p>4 hrs</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div id="chat" class="section">
+      <div class="topbar">AI Tutor</div>
+      <div id="chatBox" class="chat-box"></div>
+
+      <div class="input-area">
+        <input id="input">
+        <button onclick="send()">Send</button>
+      </div>
+    </div>
+
+    <!-- PDF -->
+    <div id="pdf" class="section">
+      <input type="file" id="pdfFile">
+      <button onclick="uploadPDF()">Upload</button>
+      <button onclick="summarize()">Summarize</button>
+      <div id="summary"></div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz" class="section">
+      <button onclick="generateQuiz()">Generate Quiz</button>
+      <div id="quizOutput"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = "https://your-backend.onrender.com";
+
+/* AUTH */
+function login() {
+  if (!email.value || !password.value) {
+    alert("Fill all fields");
+    return;
+  }
+  auth.classList.add("hidden");
+  app.classList.remove("hidden");
+}
+
+function signup() {
+  if (!email.value || !password.value) {
+    alert("Fill all fields");
+    return;
+  }
+  alert("Signup done");
+}
+
+/* NAV */
+function show(sec) {
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(sec).classList.add("active");
+}
+
+/* CHAT with typing */
+function addMsg(text,type){
+  const div=document.createElement("div");
+  div.className="msg "+type;
+  chatBox.appendChild(div);
+
+  if(type==="bot"){
+    let i=0;
+    function typeEffect(){
+      if(i<text.length){
+        div.innerText+=text[i++];
+        setTimeout(typeEffect,10);
+      }
+    }
+    typeEffect();
+  } else div.innerText=text;
+}
+
+async function send(){
+  const text=input.value;
+  addMsg(text,"user");
+
+  const res=await fetch(API+"/ai/ask",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({question:text})
+  });
+
+  const data=await res.json();
+  addMsg(data.answer,"bot");
+}
+
+/* PDF */
+async function uploadPDF(){
+  const form=new FormData();
+  form.append("pdf",pdfFile.files[0]);
+
+  const res=await fetch(API+"/upload",{method:"POST",body:form});
+  const data=await res.json();
+  window.filePath=data.filePath;
+}
+
+async function summarize(){
+  const res=await fetch(API+"/ai/summarize",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({filePath})
+  });
+
+  const data=await res.json();
+  summary.innerText=data.summary;
+}
+
+/* QUIZ (Clickable) */
+async function generateQuiz(){
+  const res=await fetch(API+"/ai/quiz",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text:"science basics",difficulty:"easy"})
+  });
+
+  const data=await res.json();
+  quizOutput.innerHTML="";
+
+  const lines=data.quiz.split("\n");
+  let answer="";
+
+  lines.forEach(l=>{
+    const div=document.createElement("div");
+
+    if(l.startsWith("A")||l.startsWith("B")||l.startsWith("C")||l.startsWith("D")){
+      div.className="quiz-option";
+      div.innerText=l;
+
+      div.onclick=()=>{
+        if(l.includes(answer)) div.classList.add("correct");
+        else div.classList.add("wrong");
+      };
+    } else {
+      div.innerText=l;
+      if(l.toLowerCase().includes("answer")) answer=l;
+    }
+
+    quizOutput.appendChild(div);
+  });
+}
+</script>
+
+</body>
+</html>
